@@ -13,8 +13,6 @@ the fingerprint and verification instructions in `docs/install.md` at the same t
 
 Steps:
 
--1. Activate a venv with Python 3.10, i.e. `source ~/.venvs/sandstorm-build/bin/activate`
-
 0. Run `gpg --card-status` to verify the build machine can access the release key.
 
 1. Make sure relevant pull requests have been merged.

@@ -1,3 +1,11 @@
+### v0.311 (2026-12-01)
+- Meteor upgraded to 3.4, a major upgrade which required significant refactoring and many dependency updates. (Thanks @harryadel and @mnutt.)
+- The app market and app index have been moved to a new version hosted by the community project. (Thanks @mnutt.)
+- The opt-in telemetry endpoint has been moved to a new version hosted by the community project. (Thanks @mnutt.)
+- App key replacements have been added for Dillinger (@mnutt) and MediaGoblin (@ocdtrekkie).
+- Fixed a regression where `sandstorm mongo` would not open a prompt. (Thanks @mnutt.)
+- Fixed a regression where `spk dev` would fail when an app's metadata was completely filled out. (Thanks @mnutt.)
+
 ### v0.310 (2026-10-12)
 - This update contains no changes and is an end-to-end test of the automatic update mechanism.
 

@@ -19,6 +19,7 @@ import { Match, check } from "meteor/check";
 import { Random } from "meteor/random";
 import { Router } from "meteor/vlasky:galvanized-iron-router";
 
+import { DEFAULT_APP_SOURCE_URL } from "/imports/constants";
 import { allowDemo } from "/imports/demo";
 import { isSafeDemoAppUrl } from "/imports/install"
 import { SandstormDb } from "/imports/sandstorm-db/db";
@@ -125,7 +126,7 @@ Meteor.methods({
         if (!isSafeDemoAppUrl(url)) {
           // TODO(someday): Billing prompt on client side.
           throw new Meteor.Error(403, "Sorry, demo and free users cannot upload custom apps; " +
-              "they may only install apps from apps.sandstorm.io.");
+              "they may only install apps from " + DEFAULT_APP_SOURCE_URL + ".");
         }
       }
     }

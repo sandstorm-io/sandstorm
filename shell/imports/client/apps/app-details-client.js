@@ -2,6 +2,7 @@ import { Meteor } from "meteor/meteor";
 import { Template } from "meteor/templating";
 import { ReactiveVar } from "meteor/reactive-var";
 import { Router } from "meteor/vlasky:galvanized-iron-router";
+import { DEFAULT_APP_SOURCE_URL } from "/imports/constants";
 import { groupBy } from "/imports/shared/collection-utils";
 
 import { iconSrcForPackage } from "/imports/sandstorm-identicons/helpers";
@@ -132,7 +133,7 @@ Template.sandstormAppDetails.helpers({
   },
 
   appMarketHost: function() {
-    let host = "https://apps.sandstorm.io";
+    let host = DEFAULT_APP_SOURCE_URL;
     const ref = Template.instance().data;
     // Pull the database from our parent context:
     const db = Template.parentData(1)._db;

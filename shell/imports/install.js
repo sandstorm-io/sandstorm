@@ -14,6 +14,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import { DEFAULT_APP_SOURCE_URL } from "/imports/constants";
+
 function isSafeDemoAppUrl(url) {
   // For demo accounts, we allow using a bare hash with no URL (which will never upload a new app)
   // and we allow specifying a sandstorm.io URL.
@@ -21,6 +23,7 @@ function isSafeDemoAppUrl(url) {
       url.lastIndexOf("http://sandstorm.io/", 0) === 0 ||
       url.lastIndexOf("https://sandstorm.io/", 0) === 0 ||
       url.lastIndexOf("https://alpha-j7uny7u376jnimcsx34c.sandstorm.io/", 0) === 0 ||
+      url.lastIndexOf(DEFAULT_APP_SOURCE_URL + "/packages/", 0) === 0 ||
       url.lastIndexOf("https://app-index.sandstorm.io/", 0) === 0;
 }
 

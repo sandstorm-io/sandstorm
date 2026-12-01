@@ -19,6 +19,7 @@
 import { Meteor } from "meteor/meteor";
 import { Template } from "meteor/templating";
 import { Router } from "meteor/vlasky:galvanized-iron-router";
+import { DEFAULT_APP_SOURCE_URL } from "/imports/constants";
 import { DEFAULT_SIGNUP_DIALOG } from "/imports/client/personalization";
 import { globalDb } from "/imports/db-deprecated";
 
@@ -30,7 +31,7 @@ Template.signup.helpers({
   },
 
   appMarketUrl: function() {
-    let url = "https://apps.sandstorm.org/";
+    let url = DEFAULT_APP_SOURCE_URL + "/";
     const ref = Template.instance().data;
     const appMarketUrl = ref._db.collections.settings.findOne({ _id: "appMarketUrl" });
     if (appMarketUrl) {

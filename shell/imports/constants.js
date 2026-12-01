@@ -14,6 +14,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+export const DEFAULT_APP_SOURCE_URL = "https://apps.sandstorm.org";
+
 const ACCOUNT_DELETION_SUSPENSION_TIME = 7 * 60 * 60 * 24 * 1000; // 7 days in ms
 
 // Lists below developed from RFC6890, which is an overview of all special addresses.

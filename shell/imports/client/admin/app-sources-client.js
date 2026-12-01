@@ -2,11 +2,10 @@ import { Meteor } from "meteor/meteor";
 import { Template } from "meteor/templating";
 import { ReactiveVar } from "meteor/reactive-var";
 
+import { DEFAULT_APP_SOURCE_URL } from "/imports/constants";
 import { globalDb } from "/imports/db-deprecated";
 
-const DEFAULT_APP_MARKET_URL = "https://apps.sandstorm.org";
 const DEFAULT_APP_UPDATES_ENABLED = true;
-const DEFAULT_APP_INDEX_URL = "https://apps.sandstorm.org";
 
 Template.newAdminAppSources.onCreated(function () {
   this.appMarketUrl = new ReactiveVar(globalDb.getSettingWithFallback("appMarketUrl", ""));
@@ -42,9 +41,9 @@ Template.newAdminAppSources.helpers({
 
   restoreDisabled() {
     const instance = Template.instance();
-    return instance.appMarketUrl.get() === DEFAULT_APP_MARKET_URL &&
+    return instance.appMarketUrl.get() === DEFAULT_APP_SOURCE_URL &&
            instance.enableAppUpdates.get() === DEFAULT_APP_UPDATES_ENABLED &&
-           instance.appIndexUrl.get() === DEFAULT_APP_INDEX_URL;
+           instance.appIndexUrl.get() === DEFAULT_APP_SOURCE_URL;
   },
 
   hasError() {
@@ -139,9 +138,9 @@ Template.newAdminAppSources.events({
 
   "click .restore"(evt) {
     const instance = Template.instance();
-    instance.appMarketUrl.set(DEFAULT_APP_MARKET_URL);
+    instance.appMarketUrl.set(DEFAULT_APP_SOURCE_URL);
     instance.enableAppUpdates.set(DEFAULT_APP_UPDATES_ENABLED);
-    instance.appIndexUrl.set(DEFAULT_APP_INDEX_URL);
+    instance.appIndexUrl.set(DEFAULT_APP_SOURCE_URL);
     instance.formChanged.set(true);
   },
 });

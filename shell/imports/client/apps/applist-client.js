@@ -3,6 +3,7 @@ import { Template } from "meteor/templating";
 import { ReactiveVar } from "meteor/reactive-var";
 import { Session } from "meteor/session";
 import { Router } from "meteor/vlasky:galvanized-iron-router";
+import { DEFAULT_APP_SOURCE_URL } from "/imports/constants";
 import { countBy, groupBy, indexBy, sortBy } from "/imports/shared/collection-utils";
 import { TAPi18n } from "/imports/tapi18n";
 
@@ -194,7 +195,7 @@ Template.sandstormAppListPage.events({
     event.stopPropagation();
     const ref = Template.instance().data;
     const appMarket = ref._db.collections.settings.findOne({ _id: "appMarketUrl" });
-    let url = "https://apps.sandstorm.org/?host=";
+    let url = DEFAULT_APP_SOURCE_URL + "/?host=";
     if (appMarket) {
       url = appMarket.value + '?host=';
     }

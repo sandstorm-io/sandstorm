@@ -9,7 +9,7 @@ import { Mongo } from "meteor/mongo";
 import { pick, omit } from "/imports/shared/collection-utils";
 import { Match } from "meteor/check";
 import { userPictureUrl, fetchPicture } from "/imports/server/accounts/picture";
-import { PRIVATE_IPV4_ADDRESSES, PRIVATE_IPV6_ADDRESSES } from "/imports/constants";
+import { DEFAULT_APP_SOURCE_URL, PRIVATE_IPV4_ADDRESSES, PRIVATE_IPV6_ADDRESSES } from "/imports/constants";
 import { SandstormDb } from "/imports/sandstorm-db/db";
 import { waitForReplicaMigrations } from "/imports/server/migration-coordination";
 import { checkMigrationTestFailure } from "/imports/server/migration-testing";
@@ -275,8 +275,8 @@ const splitUserIdsIntoAccountIdsAndIdentityIds = async function (db, _backend) {
 
 
 const appUpdateSettings = async function (db, _backend) {
-  await db.collections.settings.insertAsync({ _id: "appMarketUrl", value: "https://apps.sandstorm.org" });
-  await db.collections.settings.insertAsync({ _id: "appIndexUrl", value: "https://apps.sandstorm.org" });
+  await db.collections.settings.insertAsync({ _id: "appMarketUrl", value: DEFAULT_APP_SOURCE_URL });
+  await db.collections.settings.insertAsync({ _id: "appIndexUrl", value: DEFAULT_APP_SOURCE_URL });
   await db.collections.settings.insertAsync({ _id: "appUpdatesEnabled", value: true });
 };
 
@@ -1230,7 +1230,7 @@ async function deleteHackSessionHttpSetting(db, _backend) {
 
 async function migrateAppSourceUrls(db) {
   const settings = db.collections.settings;
-  const update = { $set: { value: "https://apps.sandstorm.org" } };
+  const update = { $set: { value: DEFAULT_APP_SOURCE_URL } };
   await settings.updateAsync({ _id: "appMarketUrl", value: "https://apps.sandstorm.io" }, update);
   await settings.updateAsync({ _id: "appIndexUrl", value: "https://app-index.sandstorm.io" }, update);
 }

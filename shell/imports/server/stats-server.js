@@ -201,7 +201,14 @@ async function recordStats() {
     "plan");
 
   const age = 1 + await globalDb.collections.activityStats.find().countAsync();
+  const build = Meteor.settings.public.build;
+  const channel = process.env.SANDSTORM_UPDATE_CHANNEL;
   const record = {
+    // Custom build stamps and channel names can identify an installation.
+    // Sandstorm reserves build 0 for unofficial builds.
+    sandstormBuild: typeof build === "number" ? build : build ? 0 : undefined,
+    updateChannel: ["dev", "beta", "stable", "none"].includes(channel) ? channel
+                                                                      : channel ? "custom" : undefined,
     requestId: Random.id(22),
     serverAge: age,
     timestamp: now,

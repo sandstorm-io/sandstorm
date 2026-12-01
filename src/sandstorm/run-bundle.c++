@@ -25,9 +25,7 @@
 #include <capnp/serialize.h>
 #include <capnp/compat/json.h>
 #include <sandstorm/package.capnp.h>
-#include <sandstorm/update-tool.capnp.h>
 #include <sodium/randombytes.h>
-#include <sodium/crypto_sign_ed25519.h>
 #include <stdlib.h>
 #include <signal.h>
 #include <limits.h>
@@ -67,6 +65,7 @@
 #include "backup.h"
 #include "gateway.h"
 #include "config.h"
+#include "release-signature.h"
 
 namespace sandstorm {
 
@@ -2864,6 +2863,8 @@ private:
   }
 
   void setupShellEnvironment(const Config& config, kj::StringPtr sandstormHome = nullptr) {
+    KJ_SYSCALL(setenv("SANDSTORM_UPDATE_CHANNEL",
+        config.updateChannel == nullptr ? "none" : config.updateChannel.cStr(), true));
     kj::String authPrefix;
     kj::String authSuffix;
     auto passwordFile = kj::str(sandstormHome, "/var/mongo/passwd");
@@ -3045,39 +3046,19 @@ private:
           "*** Aborting update because signature check failed! Most likely this is due to a "
           "network glitch, but if you suspect an attack, notify security@sandstorm.org."));
 
-      // Download and parse signature file for this update.
-      capnp::StreamFdMessageReader signatureMessage(
-          CurlRequest(kj::str(url, ".update-sig")).getPipe());
-      auto sigs = signatureMessage.getRoot<UpdateSignature>().getSignatures();
+      auto signatureFile = openTemporary("/var/tmp/sandstorm-update-signature");
+      CurlRequest(kj::str(url, ".sig"), signatureFile);
 
-      // Always verify using the *last* key in updatePublicKeys, as it is the most recent.
-      uint keyIndex = UPDATE_PUBLIC_KEYS->size() - 1;
-      PublicSigningKey::Reader key = (*UPDATE_PUBLIC_KEYS)[keyIndex];
-      KJ_ASSERT(sigs.size() > keyIndex,
-          "signature is missing the most recent signing key");
-      Signature::Reader signature = sigs[keyIndex];
+      auto expectedFingerprint = trim(readAll("./keys/release-key-fingerprint"));
+      verifyReleaseSignature(signatureFile, file,
+          "./bin/gpg", "./keys/release-keyring.gpg", expectedFingerprint, "./usr/lib");
 
-      // mmap the file and check the signature.
-      MemoryMapping mapping(file, "(update tarball)");
-      capnp::Data::Reader data = mapping;
-      KJ_ASSERT(crypto_sign_ed25519_verify_detached(
-          structToBytes(signature, crypto_sign_ed25519_BYTES),
-          data.begin(), data.size(),
-          structToBytes(key, crypto_sign_ed25519_PUBLICKEYBYTES)) == 0,
-          "signature is invalid");
-
-      context.warning("Signature is valid.");
+      context.warning(kj::str("Signature is valid (", expectedFingerprint, ")."));
     }
 
     unpackUpdate(file, targetBuild);
 
     return true;
-  }
-
-  const byte* structToBytes(capnp::AnyStruct::Reader reader, size_t size) {
-    auto data = reader.getDataSection();
-    KJ_REQUIRE(data.size() >= size);
-    return data.begin();
   }
 
   void unpackUpdate(int bundleFd, uint expectedBuild = 0) {
@@ -3638,9 +3619,21 @@ private:
     args.add(hostArg.cStr());
     args.add("--eval");
     args.add("void disableTelemetry()");
-    args.add("--eval");
-    args.add(command.cStr());
+    args.add("--file");
+    args.add("/proc/self/fd/0");
     args.add(nullptr);
+
+    // Dev package manifests can exceed Linux's per-argument size limit. Feed the script through
+    // an unlinked temporary file instead of --eval. Using --file also preserves non-interactive
+    // execution and a nonzero exit status on script errors.
+    auto scriptFd = openTemporary("/tmp/sandstorm-mongo-script");
+    kj::FdOutputStream(scriptFd.get()).write(command.begin(), command.size());
+    KJ_SYSCALL(lseek(scriptFd, 0, SEEK_SET));
+    if (scriptFd.get() == STDIN_FILENO) {
+      KJ_SYSCALL(ioctl(scriptFd, FIONCLEX));
+    } else {
+      KJ_SYSCALL(dup2(scriptFd, STDIN_FILENO));
+    }
 
     KJ_SYSCALL(execv(args[0], const_cast<char**>(args.begin())));
     KJ_UNREACHABLE;
@@ -3656,6 +3649,9 @@ private:
     args.add("/bin/mongosh");
     args.add("--eval");
     args.add("void disableTelemetry()");
+    // `--eval` alone makes mongosh exit immediately; keep interactive behavior for
+    // `sandstorm mongo`.
+    args.add("--shell");
     setenv("HOME", "/tmp", 1);
 
     // If /var/mongo/passwd exists, we interpret it as containing the password for a Mongo user

@@ -105,19 +105,38 @@ cp -r shell-build/bundle bundle
 rm -f bundle/README
 cp meteor-bundle-main.js bundle/sandstorm-main.js
 
-# Meteor wants us to do `npm install` in the bundle to prepare it.
-# The fibers package builds native extensions, choosing the target v8 version based on
-# the version of `/usr/bin/env node`. We need to make it does not pick up the wrong binary,
-# so we place Meteor's node first on `PATH`.  Additional native extensions require node-pre-gyp,
-# which lives in the .bin folder of the dev bundle's node_modules.
+# Meteor wants us to do `npm install` in the bundle to prepare it. Its generated server manifest
+# pins build helpers that have since received security fixes, so update those pins before install.
+# Native extensions must use Meteor's Node and build helpers rather than whatever is first on the
+# host PATH.
 (cd bundle/programs/server && \
- PATH=$METEOR_DEV_BUNDLE/lib/node_modules/.bin:$METEOR_DEV_BUNDLE/bin:$PATH "$METEOR_DEV_BUNDLE/bin/npm" install)
+ chmod u+w package.json npm-shrinkwrap.json && \
+ PATH=$METEOR_DEV_BUNDLE/lib/node_modules/.bin:$METEOR_DEV_BUNDLE/bin:$PATH \
+   "$METEOR_DEV_BUNDLE/bin/npm" pkg set \
+     dependencies.underscore=1.13.8 \
+     dependencies.node-gyp=12.4.0 \
+     dependencies.@mapbox/node-pre-gyp=2.0.3 && \
+ PATH=$METEOR_DEV_BUNDLE/lib/node_modules/.bin:$METEOR_DEV_BUNDLE/bin:$PATH \
+   "$METEOR_DEV_BUNDLE/bin/npm" install --omit=dev --no-audit && \
+ PATH=$METEOR_DEV_BUNDLE/lib/node_modules/.bin:$METEOR_DEV_BUNDLE/bin:$PATH \
+   "$METEOR_DEV_BUNDLE/bin/npm" audit --omit=dev --audit-level=high)
+
+# Ensure node-capnp is present where server startup looks first
+# (process.cwd() starts at /programs/server in the runtime chroot).
+mkdir -p bundle/programs/server/node_modules
+cp node_modules/capnp.js bundle/programs/server/node_modules/capnp.js
+cp node_modules/capnp.node bundle/programs/server/node_modules/capnp.node
 
 # Copy over key binaries.
 mkdir -p bundle/bin
 cp bin/sandstorm-http-bridge bundle/bin/sandstorm-http-bridge
 cp bin/sandstorm bundle/sandstorm
 cp $METEOR_DEV_BUNDLE/bin/node bundle/bin
+
+# The platform updater authenticates releases with the same OpenPGP key used by install.sh.
+# Keep these outside of the chroot's include tree: they are runtime trust data for the updater.
+mkdir -p bundle/keys
+cp keys/release-keyring.gpg keys/release-key-fingerprint bundle/keys
 
 # We used to pull mongodb out of the meteor dev bundle, but we need to figure out how to safely
 # upgrade some databases created with very old mongo versions, so we're shipping mongo 2.6 for

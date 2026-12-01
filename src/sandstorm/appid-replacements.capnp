@@ -130,5 +130,23 @@ const appIdReplacementList :List(AppIdReplacement) = [
 
   # ---- end MediaWiki entry ----
 
+  # ---- Dillinger entry ----
+
+  (original = "fq057t4ek3yt96xsfje6c1wv61pkjkqm9hs1539x4jqxjwzdp7fh",
+   replacement = "rh0rw9j3wp3ts3yma3ftea5rnqw9uvmykjesvmwagwtjndr85xe0"),
+  # Original key was held by by Cem Kocagil. App has not been updated since 2015, so Michael Nutt
+  # repackaged a modern version.
+
+  # ---- end Dillinger entry ----
+
+  # ---- MediaGoblin entry ----
+
+  (original = "70awyqss6jq2gkz7dwzsnvumzr07256pzdt3hda9acfuxwh6uh7h",
+   replacement = "nx0atsqg5nmhuznkh4e30gu6chyykp0q1eevjq5hvgcwy5wcamgh"),
+  # The original key was held by Jason Paryani, who is unable to retrieve this key due to a hardware
+  # failure. Jacob Weisz is creating this new key to update MediaGoblin.
+
+  # ---- end MediaGoblin entry ----
+
   # Add your entry here!
 ];

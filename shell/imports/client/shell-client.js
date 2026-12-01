@@ -753,7 +753,7 @@ Meteor.startup(function () {
         "\n- https://stackoverflow.com/questions/3275816/debugging-iframes-with-chrome-developer-tools " +
         "\n- https://developer.mozilla.org/en-US/docs/Tools/Working_with_iframes " +
         "\n" +
-        "\nWe can also provide personal assistance! Get in touch: https://sandstorm.io/community",
+        "\nWe can also provide personal assistance! Get in touch: https://sandstorm.org/community",
       "font-size: large; background-color: yellow;");
   }
 });

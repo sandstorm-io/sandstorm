@@ -194,7 +194,7 @@ Template.sandstormAppListPage.events({
     event.stopPropagation();
     const ref = Template.instance().data;
     const appMarket = ref._db.collections.settings.findOne({ _id: "appMarketUrl" });
-    let url = "https://apps.sandstorm.io/?host=";
+    let url = "https://apps.sandstorm.org/?host=";
     if (appMarket) {
       url = appMarket.value + '?host=';
     }

@@ -132,7 +132,7 @@ Template.sandstormAppDetails.helpers({
   },
 
   appMarketHost: function() {
-    let host = "https://apps.sandstorm.io";
+    let host = "https://apps.sandstorm.org";
     const ref = Template.instance().data;
     // Pull the database from our parent context:
     const db = Template.parentData(1)._db;

@@ -1228,6 +1228,13 @@ async function deleteHackSessionHttpSetting(db, _backend) {
   await db.collections.settings.removeAsync({_id: "allowLegacyHackSessionHttp"});
 }
 
+async function migrateAppSourceUrls(db) {
+  const settings = db.collections.settings;
+  const update = { $set: { value: "https://apps.sandstorm.org" } };
+  await settings.updateAsync({ _id: "appMarketUrl", value: "https://apps.sandstorm.io" }, update);
+  await settings.updateAsync({ _id: "appIndexUrl", value: "https://app-index.sandstorm.io" }, update);
+}
+
 // This must come after all the functions named within are defined.
 // Only append to this list!  Do not modify or remove list entries;
 // doing so is likely change the meaning and semantics of user databases.
@@ -1274,6 +1281,7 @@ const MIGRATIONS = [
   removeFeatureKeys,
   deleteHackSessionHttpSetting,
   reconcileOidcUsersIndex,
+  migrateAppSourceUrls,
 ];
 
 const NEW_SERVER_STARTUP = [

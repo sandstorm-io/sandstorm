@@ -30,7 +30,7 @@ Template.signup.helpers({
   },
 
   appMarketUrl: function() {
-    let url = "https://apps.sandstorm.io/";
+    let url = "https://apps.sandstorm.org/";
     const ref = Template.instance().data;
     const appMarketUrl = ref._db.collections.settings.findOne({ _id: "appMarketUrl" });
     if (appMarketUrl) {

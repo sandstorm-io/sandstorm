@@ -49,7 +49,7 @@
 #include <ctype.h>
 #include <time.h>
 #include <poll.h>
-#include <sandstorm/app-index/submit.capnp.h>
+#include <sandstorm/app-index-submit.capnp.h>
 #include <sodium/crypto_generichash_blake2b.h>
 
 #include "version.h"

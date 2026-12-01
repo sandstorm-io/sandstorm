@@ -123,7 +123,9 @@ Meteor.methods({
     check(name, String);
     check(value, Match.OneOf(null, String, Date, Boolean));
 
-    await globalDb.collections.settings.upsertAsync({ _id: name }, { $set: { value: value } });
+    const update = { $set: { value } };
+    if (name === "reportStats" && value !== true) update.$unset = { pendingReports: "" };
+    await globalDb.collections.settings.upsertAsync({ _id: name }, update);
   },
 
   async saveOrganizationSettings(token, params) {

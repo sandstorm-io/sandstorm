@@ -927,8 +927,6 @@ async function onePersonaPerAccountPreCleanup(db, _backend) {
 }
 
 async function forEachProgress(title, cursor, func) {
-  console.log(title);
-
   const docs = await cursor.fetchAsync();
   const total = docs.length;
   let count = 0;
@@ -940,23 +938,15 @@ async function forEachProgress(title, cursor, func) {
 }
 
 async function onePersonaPerAccount(db, _backend) {
-  // THIS IS A MAJOR CHANGE: https://sandstorm.io/news/2017-05-08-refactoring-identities
-
-  console.log("** Migrating to new identity model! **");
-  console.log("see: https://sandstorm.io/news/2017-05-08-refactoring-identities");
-
-  console.log("tagging accounts...");
   await Meteor.users.updateAsync({ type: { $exists: false }, loginIdentities: { $exists: true } },
                       { $set: { type: "account" } },
                       { multi: true });
 
-  console.log("tagging credentials...");
   await Meteor.users.updateAsync({ type: { $exists: false }, profile: { $exists: true } },
                       { $set: { type: "credential" } },
                       { multi: true });
 
   // Map each identity ID to the list of connected accounts.
-  console.log("building identity map...");
   const identityToAccount = {};
   const needSort = [];
   const identityUsers = await Meteor.users.find({ type: "account" }).fetchAsync();

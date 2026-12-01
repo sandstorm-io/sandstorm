@@ -2863,6 +2863,8 @@ private:
   }
 
   void setupShellEnvironment(const Config& config, kj::StringPtr sandstormHome = nullptr) {
+    KJ_SYSCALL(setenv("SANDSTORM_UPDATE_CHANNEL",
+        config.updateChannel == nullptr ? "none" : config.updateChannel.cStr(), true));
     kj::String authPrefix;
     kj::String authSuffix;
     auto passwordFile = kj::str(sandstormHome, "/var/mongo/passwd");

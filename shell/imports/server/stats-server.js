@@ -23,6 +23,12 @@ import { Router } from "meteor/vlasky:galvanized-iron-router";
 import { globalDb } from "/imports/db-deprecated";
 import { httpCallAsync } from "/imports/server/http-helpers";
 
+import { sendPendingReports } from "/imports/server/stats-report-retry";
+
+const STATS_COLLECTOR_URL = "https://api-0b4662b1cc55f9fcc89c6a095344e2b9.oasis.sandstorm.org/data";
+const STATS_COLLECTOR_TOKEN = "aMffUlDZH30CKrFIkQNmGDr6ADLPqv3pBS0-E163HzA";
+
+const MAX_REPORT_DELAY_MS = 15 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 if (Mongo.Collection.prototype.aggregate) {
@@ -174,18 +180,19 @@ async function computeStats(since) {
   };
 }
 
-async function recordStats() {
-  const postStats = async function (record) {
-    await httpCallAsync("POST", "https://alpha-api.sandstorm.io/data", {
-      ssrfSafeDb: globalDb,
-      data: record,
-      headers: {
-        Authorization: "Bearer aT-mGyNwsgwZBbZvd5FWr0Ma79O9IehI4NiEO94y_oR",
-        "Content-Type": "application/json",
-      },
-    });
-  };
+function postStats(record) {
+  return httpCallAsync("POST", STATS_COLLECTOR_URL, {
+    ssrfSafeDb: globalDb,
+    timeout: 30000,
+    data: record,
+    headers: {
+      Authorization: `Bearer ${STATS_COLLECTOR_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+  });
+}
 
+async function recordStats() {
   const now = new Date();
 
   const planStats = countBy(
@@ -193,7 +200,17 @@ async function recordStats() {
                              { fields: { plan: 1 } }).fetchAsync(),
     "plan");
 
+  const age = 1 + await globalDb.collections.activityStats.find().countAsync();
+  const build = Meteor.settings.public.build;
+  const channel = process.env.SANDSTORM_UPDATE_CHANNEL;
   const record = {
+    // Custom build stamps and channel names can identify an installation.
+    // Sandstorm reserves build 0 for unofficial builds.
+    sandstormBuild: typeof build === "number" ? build : build ? 0 : undefined,
+    updateChannel: ["dev", "beta", "stable", "none"].includes(channel) ? channel
+                                                                      : channel ? "custom" : undefined,
+    requestId: Random.id(22),
+    serverAge: age,
     timestamp: now,
     daily: await computeStats(new Date(now.getTime() - DAY_MS)),
     weekly: await computeStats(new Date(now.getTime() - 7 * DAY_MS)),
@@ -206,13 +223,7 @@ async function recordStats() {
     record.totalCharges = await globalThis.BlackrockPayments.getTotalCharges();
   }
 
-  await globalDb.collections.activityStats.insertAsync(record);
-  const age = await globalDb.collections.activityStats.find().countAsync();
-  // The stats page which the user agreed we can send actually displays the whole history
-  // of the server, but we're only sending stats from the last day. Let's also throw in the
-  // length of said history. This is still strictly less information than what the user said
-  // we're allowed to send.
-  record.serverAge = age;
+  const reportId = await globalDb.collections.activityStats.insertAsync(record);
 
   if (age > 3) {
     const reportSetting = await globalDb.collections.settings.findOneAsync({ _id: "reportStats" });
@@ -222,7 +233,13 @@ async function recordStats() {
       await globalDb.sendAdminNotification("reportStats", "/admin/stats");
       await globalDb.collections.settings.insertAsync({ _id: "reportStats", value: "unset" });
     } else if (reportSetting.value === true) {
-      await postStats(record);
+      // Queue references to the local history only while reporting is enabled.
+      await globalDb.collections.settings.updateAsync({ _id: "reportStats", value: true }, {
+        $push: { pendingReports: { $each: [reportId], $slice: -14 } },
+      });
+      // Spread daily uploads across servers after the snapshot is safely queued.
+      await new Promise(resolve => Meteor.setTimeout(resolve, Math.random() * MAX_REPORT_DELAY_MS));
+      await sendPendingReports(globalDb.collections, postStats);
     }
   }
 }

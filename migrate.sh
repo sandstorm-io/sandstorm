@@ -375,7 +375,9 @@ download_latest_bundle_if_needed() {
   fi
 
   echo "Finding latest build for $DEFAULT_UPDATE_CHANNEL channel..."
-  BUILD="$(curl -A "$CURL_USER_AGENT" -fs "https://install.sandstorm.org/$DEFAULT_UPDATE_CHANNEL?from=0&type=migrate")"
+  if ! BUILD="$(curl -A "$CURL_USER_AGENT" -fs "https://install.sandstorm.org/$DEFAULT_UPDATE_CHANNEL?from=0&type=migrate")"; then
+    fail "E_CHANNEL_QUERY_FAILED" "Failed to query install.sandstorm.org for update channel"
+  fi
 
   if [[ ! "$BUILD" =~ ^[0-9]+$ ]]; then
     fail "E_INVALID_BUILD_NUM" "Server returned invalid build number: $BUILD"

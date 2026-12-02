@@ -113,6 +113,7 @@ cp meteor-bundle-main.js bundle/sandstorm-main.js
  chmod u+w package.json npm-shrinkwrap.json && \
  PATH=$METEOR_DEV_BUNDLE/lib/node_modules/.bin:$METEOR_DEV_BUNDLE/bin:$PATH \
    "$METEOR_DEV_BUNDLE/bin/npm" pkg set \
+     overrides.tar=8.0.5 \
      dependencies.underscore=1.13.8 \
      dependencies.node-gyp=12.4.0 \
      dependencies.@mapbox/node-pre-gyp=2.0.3 && \

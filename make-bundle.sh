@@ -329,7 +329,7 @@ echo "$USER@$HOSTNAME $(date)" > bundle/buildstamp
 cat > bundle/README.md << '__EOF__'
 # Sandstorm Bundle
 
-See: http://sandstorm.io
+See: http://sandstorm.org
 
 This is a self-contained, batteries-included Sandstorm server. It should
 work on any Linux kernel whose version is 3.13 or newer. The rest of your

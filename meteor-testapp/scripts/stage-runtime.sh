@@ -53,6 +53,7 @@ mkdir -p "$runtime_dir/bin"
   cd "$bundle_dir/programs/server"
   chmod u+w package.json npm-shrinkwrap.json
   meteor npm pkg set \
+    overrides.tar=8.0.5 \
     dependencies.underscore=1.13.8 \
     dependencies.node-gyp=12.4.0 \
     dependencies.@mapbox/node-pre-gyp=2.0.3

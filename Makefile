@@ -137,7 +137,7 @@ IMAGES= \
 # Meta rules
 
 .SUFFIXES:
-.PHONY: all install clean clean-deps ci-clean continuous shell-env fast deps bootstrap-ekam update-deps test installer-test app-index-dev lint shell-build-debug meteor-testapp-stage release-gate-upgrade-308 FORCE
+.PHONY: all install clean clean-deps ci-clean continuous shell-env fast deps bootstrap-ekam update-deps test installer-test lint shell-build-debug meteor-testapp-stage release-gate-upgrade-308 FORCE
 
 all: sandstorm-$(BUILD).tar.xz
 
@@ -397,26 +397,6 @@ sandstorm-$(BUILD).tar.xz: bundle
 sandstorm-$(BUILD)-fast.tar.xz: bundle
 	@$(call color,compress fast bundle)
 	@tar c --transform="s,^bundle,sandstorm-$(BUILD)," bundle | xz -c -0 --threads=0 > sandstorm-$(BUILD)-fast.tar.xz
-
-# ====================================================================
-# app-index.spk
-
-# This is currently really really hacky because spk is not good at using a package definition file
-# that is not located at the root of the source tree. In particular it is hard for the package
-# definition file (living in the src tree) to refer to the `app-index` binary (living in the
-# tmp tree).
-#
-# TODO(cleanup): Make spk better so that it can handle this.
-
-app-index.spk: tmp/.ekam-run
-	@cp src/sandstorm/app-index/app-index.capnp tmp/sandstorm/app-index/app-index.capnp
-	@cp src/sandstorm/app-index/review.html tmp/sandstorm/app-index/review.html
-	spk pack -Isrc -Itmp -ptmp/sandstorm/app-index/app-index.capnp:pkgdef app-index.spk
-
-app-index-dev: tmp/.ekam-run
-	@cp src/sandstorm/app-index/app-index.capnp tmp/sandstorm/app-index/app-index.capnp
-	@cp src/sandstorm/app-index/review.html tmp/sandstorm/app-index/review.html
-	spk dev -Isrc -Itmp -ptmp/sandstorm/app-index/app-index.capnp:pkgdef
 
 # ====================================================================
 # test-app.spk

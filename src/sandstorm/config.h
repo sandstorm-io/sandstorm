@@ -13,6 +13,7 @@ struct UserIds {
 
 struct Config {
   kj::Maybe<uint> httpsPort;
+  kj::Maybe<uint> hstsMaxAge;  // Seconds.
   kj::Array<uint> ports;
   uint mongoPort = 3001;
   UserIds uids;

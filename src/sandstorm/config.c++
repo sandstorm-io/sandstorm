@@ -195,6 +195,10 @@ Config readConfig(const char *path, bool parseUids) {
       } else {
         KJ_FAIL_REQUIRE("invalid config value HTTPS_PORT", value);
       }
+    } else if (key == "HSTS_MAX_AGE") {
+      config.hstsMaxAge = value.tryParseAs<uint>();
+      KJ_REQUIRE(config.hstsMaxAge != nullptr && strspn(value.cStr(), "0123456789") == value.size(),
+                 "invalid config value HSTS_MAX_AGE; expected nonnegative decimal seconds", value);
     } else if (key == "PORT") {
         maybePortValue = kj::mv(value);
     } else if (key == "MONGO_PORT") {

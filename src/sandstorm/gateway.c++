@@ -86,6 +86,7 @@ GatewayService::Tables::Tables(kj::HttpHeaderTable::Builder& headerTableBuilder)
       hLocation(headerTableBuilder.add("Location")),
       hOrigin(headerTableBuilder.add("Origin")),
       hPermissionsPolicy(headerTableBuilder.add("Permissions-Policy")),
+      hStrictTransportSecurity(headerTableBuilder.add("Strict-Transport-Security")),
       hUserAgent(headerTableBuilder.add("User-Agent")),
       hWwwAuthenticate(headerTableBuilder.add("WWW-Authenticate")),
       hXRealIp(headerTableBuilder.add("X-Real-IP")),
@@ -96,14 +97,18 @@ GatewayService::Tables::Tables(kj::HttpHeaderTable::Builder& headerTableBuilder)
 GatewayService::GatewayService(
     kj::Timer& timer, kj::HttpClient& shellHttp, GatewayRouter::Client router,
     Tables& tables, kj::StringPtr baseUrl, kj::StringPtr wildcardHost,
-    kj::Maybe<kj::StringPtr> termsPublicId, bool allowLegacyRelaxedCSP)
+    kj::Maybe<kj::StringPtr> termsPublicId, bool allowLegacyRelaxedCSP, kj::Maybe<uint> hstsMaxAge)
     : timer(timer), shellHttp(kj::newHttpService(shellHttp)), router(kj::mv(router)),
       tables(tables), baseUrl(kj::Url::parse(baseUrl, kj::Url::HTTP_PROXY_REQUEST)),
       wildcardHost(wildcardHost), termsPublicId(termsPublicId), tasks(*this),
       allowLegacyRelaxedCSP(allowLegacyRelaxedCSP),
-      defaultHeaders(kj::HttpHeaders(tables.headerTable)) {
+      defaultHeaders(tables.headerTable), httpsHeaders(tables.headerTable) {
   // Tell chrome not to involve us in its spying on its users:
   defaultHeaders.set(tables.hPermissionsPolicy, "interest-cohort=()");
+  httpsHeaders = defaultHeaders.cloneShallow();
+  KJ_IF_MAYBE(maxAge, hstsMaxAge) {
+    httpsHeaders.set(tables.hStrictTransportSecurity, kj::str("max-age=", *maxAge));
+  }
 }
 
 template <typename Key, typename Value>
@@ -181,9 +186,10 @@ bool isAllowedBasicAuthUserAgent(kj::StringPtr ua) {
 
 kj::Promise<void> GatewayService::request(
     kj::HttpMethod method, kj::StringPtr url, const kj::HttpHeaders& headers,
-    kj::AsyncInputStream& requestBody, Response& origResponse) {
+    kj::AsyncInputStream& requestBody, Response& origResponse, bool isHttps) {
 
-  auto response = kj::heap<util::http::ExtraHeadersResponse>(origResponse, defaultHeaders);
+  auto response = kj::heap<util::http::ExtraHeadersResponse>(
+      origResponse, isHttps ? httpsHeaders : defaultHeaders);
   auto promise = requestHelper(method, url, headers, requestBody, *response);
   return promise.attach(kj::mv(response));
 }
@@ -1075,10 +1081,10 @@ void GatewayTlsManager::taskFailed(kj::Exception&& exception) {
 
 // =======================================================================================
 
-RealIpService::RealIpService(kj::HttpService& inner,
+RealIpService::RealIpService(GatewayService& inner,
                              kj::HttpHeaderId hXRealIp,
-                             kj::AsyncIoStream& connection)
-    : inner(inner), hXRealIp(hXRealIp) {
+                             kj::AsyncIoStream& connection, bool isHttps)
+    : inner(inner), hXRealIp(hXRealIp), isHttps(isHttps) {
   struct sockaddr_storage addr;
   memset(&addr, 0, sizeof(addr));
   uint len = sizeof(addr);
@@ -1125,7 +1131,7 @@ kj::Promise<void> RealIpService::request(
   if (trustClient && (address == nullptr || headers.get(hXRealIp) != nullptr)) {
     // Nothing to change, because we trust the client, and either the client provided an X-Real-IP,
     // or we don't have any other value to use anyway.
-    return inner.request(method, url, headers, requestBody, response);
+    return inner.request(method, url, headers, requestBody, response, isHttps);
   } else {
     auto copy = kj::heap<kj::HttpHeaders>(headers.clone());
     KJ_IF_MAYBE(a, address) {
@@ -1133,7 +1139,7 @@ kj::Promise<void> RealIpService::request(
     } else {
       copy->unset(hXRealIp);
     }
-    auto promise = inner.request(method, url, *copy, requestBody, response);
+    auto promise = inner.request(method, url, *copy, requestBody, response, isHttps);
     return promise.attach(kj::mv(copy));
   }
 }

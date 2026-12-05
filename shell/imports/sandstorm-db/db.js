@@ -631,6 +631,7 @@ const ApiTokens = new Mongo.Collection("apiTokens", collectionOptions);
 //     frontendRef.http.auth.refresh
 
 ApiTokens.ensureIndexOnServer("grainId", { sparse: 1 });
+ApiTokens.ensureIndexOnServer("owner.grain.grainId", { sparse: 1 });
 ApiTokens.ensureIndexOnServer("owner.user.accountId", { sparse: 1 });
 ApiTokens.ensureIndexOnServer("frontendRef.emailVerifier.id", { sparse: 1 });
 

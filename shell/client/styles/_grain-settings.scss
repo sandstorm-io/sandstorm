@@ -8,16 +8,84 @@
   color: colors.$default-content-foreground-color;
   background-color: colors.$default-content-background-color;
 
-  .grain-settings-return-to-grain-button {
+  .drop-grain-capability {
     @extend %button-base;
     @extend %button-secondary;
+    white-space: nowrap;
   }
 
-  h1 {
-    font-weight: normal;
-    margin-top: 0;
+  .capabilities-table th, .capabilities-table td {
+    padding: 0.4em 0.6em;
+  }
+
+  .capabilities-table th {
+    white-space: nowrap;
+  }
+
+  .capabilities-table td {
+    overflow-wrap: anywhere;
+  }
+
+  .capabilities-table-scroll {
+    overflow-x: auto;
+  }
+
+  .offered-capabilities {
+    .capability-name-column {
+      min-width: clamp(10ch, 19vw, 20ch);
+    }
+
+    td {
+      vertical-align: top;
+      overflow-wrap: break-word;
+    }
+
+    code {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .capability-label::first-letter {
+    text-transform: uppercase;
+  }
+
+  .cap-detail {
+    font-size: 0.9em;
+  }
+
+  .grain-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     padding-bottom: 12px;
     border-bottom: 1px solid colors.$default-rule-color;
+
+    h1 {
+      margin: 0;
+      font-weight: normal;
+    }
+
+    .close-grain-page {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-size: 36px;
+      line-height: 1;
+      cursor: pointer;
+
+      &:hover, &:focus-visible {
+        background-color: colors.$default-table-row-background-color-hover;
+      }
+
+      &:focus-visible {
+        outline: 2px solid currentColor;
+      }
+    }
   }
 
   h2 {

@@ -24,6 +24,7 @@ import { globalFrontendRefRegistry } from "/imports/server/frontend-ref";
 import { StaticAssetImpl, IdenticonStaticAssetImpl } from "/imports/server/static-asset";
 import { PersistentImpl, hashSturdyRef, generateSturdyRef, checkRequirements,
          fetchApiToken, insertApiToken } from "/imports/server/persistent";
+import { dropSavedReference } from "/imports/server/saved-capabilities";
 import { SandstormBackend } from "/imports/server/backend";
 import { hashAppIdForIdenticon } from "/imports/sandstorm-identicons/helpers";
 import { globalDb } from "/imports/db-deprecated";
@@ -641,8 +642,6 @@ async function dropInternal(db, sturdyRef, ownerPattern) {
     return;
   }
 
-  const hashedSturdyRef = token._id;
-
   if (!Match.test(token.owner, ownerPattern)) {
     // The caller of `drop()` does not own the token. From the caller's perspective, this means
     // that there is actually nothing to be dropped. For example, perhaps a grain got backed up
@@ -651,6 +650,7 @@ async function dropInternal(db, sturdyRef, ownerPattern) {
     return;
   }
 
+  const hashedSturdyRef = token._id;
   // TODO(soon): Revoke OAuth tokens.
 
   if (token.frontendRef && token.frontendRef.notificationHandle) {
@@ -664,15 +664,10 @@ async function dropInternal(db, sturdyRef, ownerPattern) {
         console.error("Error dismissing notification:", err);
       });
     }
-  } else if (token.objectId) {
-    await globalThis.globalBackend.useGrain(token.grainId, (supervisor) => {
-      return supervisor.drop(token.objectId);
-    });
-
-    await db.removeApiTokens({ _id: hashedSturdyRef });
-  } else {
-    await db.removeApiTokens({ _id: hashedSturdyRef });
+    return;
   }
+
+  await dropSavedReference(db, token);
 }
 
 const startupCompleted = new Promise((resolve, reject) => {

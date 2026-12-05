@@ -21,10 +21,10 @@ Template.sandstormGrainSettingsPage.helpers({
 });
 
 Template.sandstormGrainSettingsPage.events({
-  "click .grain-settings-return-to-grain-button": function(_event: unknown) {
+  "click .close-grain-page"() {
     Template.currentData().grain.setShowSettings(false);
   },
-})
+});
 
 Template.sandstormGrainSettingsScheduledJob.onCreated(function () {
   Template.instance().autorun(() => {

@@ -82,6 +82,7 @@ import "../imports/server/drivers/ip";
 import "../imports/server/drivers/mail";
 import "../imports/db-deprecated";
 import "../imports/server/core";
+import "../imports/server/grain-capabilities";
 import "../imports/server/00-startup";
 import "../imports/server/account-suspension";
 import "../imports/server/acme";

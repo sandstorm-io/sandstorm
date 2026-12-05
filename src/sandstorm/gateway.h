@@ -68,6 +68,7 @@ public:
     kj::HttpHeaderId hLocation;
     kj::HttpHeaderId hOrigin;
     kj::HttpHeaderId hPermissionsPolicy;
+    kj::HttpHeaderId hStrictTransportSecurity;
     kj::HttpHeaderId hUserAgent;
     kj::HttpHeaderId hWwwAuthenticate;
     kj::HttpHeaderId hXRealIp;
@@ -79,14 +80,20 @@ public:
 
   GatewayService(kj::Timer& timer, kj::HttpClient& shellHttp, GatewayRouter::Client router,
                  Tables& tables, kj::StringPtr baseUrl, kj::StringPtr wildcardHost,
-                 kj::Maybe<kj::StringPtr> termsPublicId, bool allowLegacyRelaxedCSP);
+                 kj::Maybe<kj::StringPtr> termsPublicId, bool allowLegacyRelaxedCSP,
+                 kj::Maybe<uint> hstsMaxAge);
 
   kj::Promise<void> cleanupLoop();
   // Must run this to purge expired capabilities.
 
   kj::Promise<void> request(
       kj::HttpMethod method, kj::StringPtr url, const kj::HttpHeaders& headers,
-      kj::AsyncInputStream& requestBody, Response& response) override;
+      kj::AsyncInputStream& requestBody, Response& response) override {
+    return request(method, url, headers, requestBody, response, false);
+  }
+  kj::Promise<void> request(
+      kj::HttpMethod method, kj::StringPtr url, const kj::HttpHeaders& headers,
+      kj::AsyncInputStream& requestBody, Response& response, bool isHttps);
 
 private:
   kj::Timer& timer;
@@ -152,6 +159,7 @@ private:
   bool allowLegacyRelaxedCSP;
 
   kj::HttpHeaders defaultHeaders;
+  kj::HttpHeaders httpsHeaders;
 
   kj::Promise<void> requestHelper(
       kj::HttpMethod method, kj::StringPtr url, const kj::HttpHeaders& headers,
@@ -246,16 +254,18 @@ class RealIpService final: public kj::HttpService {
   // Wrapper that should be instantiated for each connection to capture IP address in X-Real-IP.
 
 public:
-  RealIpService(kj::HttpService& inner, kj::HttpHeaderId hXRealIp, kj::AsyncIoStream& connection);
+  RealIpService(GatewayService& inner, kj::HttpHeaderId hXRealIp, kj::AsyncIoStream& connection,
+                bool isHttps);
 
   kj::Promise<void> request(
       kj::HttpMethod method, kj::StringPtr url, const kj::HttpHeaders& headers,
       kj::AsyncInputStream& requestBody, Response& response) override;
 
 private:
-  kj::HttpService& inner;
+  GatewayService& inner;
   kj::HttpHeaderId hXRealIp;
   kj::Maybe<kj::String> address;
+  bool isHttps;
   bool trustClient = false;
 };
 

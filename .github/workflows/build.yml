@@ -109,6 +109,10 @@ jobs:
             # Use Python 3.10 for node-gyp (3.11+ removed 'rU' mode)
             export npm_config_python=$(which python)
 
+            # KJ's HTTP suite skips its live-site check when capnproto.org is unreachable.
+            # Keep that external endpoint offline on this runner while exercising local sockets.
+            echo '127.0.0.2 capnproto.org' | sudo tee -a /etc/hosts
+
             make \
               CC="$(which clang)" \
               CXX="$(which clang++)" \

@@ -47,6 +47,14 @@ const providerEnabled = function (providerString) {
   }
 };
 
+const organizationMembershipEnabled = function (instance) {
+  return instance.emailChecked.get() ||
+    instance.gappsChecked.get() ||
+    instance.ldapChecked.get() ||
+    instance.oidcChecked.get() ||
+    instance.samlChecked.get();
+};
+
 const setupIsStepCompleted = {
   intro() {
     return true;
@@ -418,6 +426,17 @@ Template.setupWizardOrganization.helpers({
   shareContacts() {
     const instance = Template.instance();
     return instance.shareContacts.get();
+  },
+
+  disallowGuestsHtmlDisabled() {
+    const instance = Template.instance();
+    return (!organizationMembershipEnabled(instance) && !instance.disallowGuests.get())
+      ? "disabled" : "";
+  },
+
+  shareContactsHtmlDisabled() {
+    const instance = Template.instance();
+    return organizationMembershipEnabled(instance) ? "" : "disabled";
   },
 
   errorMessage() {

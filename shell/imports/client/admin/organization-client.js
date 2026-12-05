@@ -33,6 +33,14 @@ Template.newAdminOrganization.onCreated(function () {
   this.hasChanged = new ReactiveVar(false);
 });
 
+const organizationMembershipEnabled = function (instance) {
+  return instance.emailChecked.get() ||
+    instance.gappsChecked.get() ||
+    instance.ldapChecked.get() ||
+    instance.oidcChecked.get() ||
+    instance.samlChecked.get();
+};
+
 const providerEnabled = function (providerString) {
   // TODO(soon): share this with setup wizard
   const setting = globalDb.collections.settings.findOne({ _id: providerString });
@@ -47,6 +55,18 @@ Template.newAdminOrganization.helpers({
   formDisabled() {
     const instance = Template.instance();
     return instance.formState.get() === "submitting";
+  },
+
+  disallowGuestsDisabled() {
+    const instance = Template.instance();
+    return instance.formState.get() === "submitting" ||
+      (!organizationMembershipEnabled(instance) && !instance.disallowGuests.get());
+  },
+
+  shareContactsDisabled() {
+    const instance = Template.instance();
+    return instance.formState.get() === "submitting" ||
+      !organizationMembershipEnabled(instance);
   },
 
   hasSuccess() {

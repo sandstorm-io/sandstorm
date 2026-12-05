@@ -104,7 +104,7 @@
     <div class="org-settings">
       <div class="checkbox-group">
         <label>
-          <input type="checkbox" name="disallow-guests" checked={{disallowGuests}} disabled="{{formDisabled}}" />
+          <input type="checkbox" name="disallow-guests" checked={{disallowGuests}} disabled="{{disallowGuestsDisabled}}" />
           {{_ (con txt "settings.disallowGuests.label")}}
         </label>
         <span class="form-subtext">
@@ -114,7 +114,7 @@
 
       <div class="checkbox-group">
         <label>
-          <input type="checkbox" name="share-contacts" checked="{{shareContacts}}" disabled="{{formDisabled}}" />
+          <input type="checkbox" name="share-contacts" checked="{{shareContacts}}" disabled="{{shareContactsDisabled}}" />
           {{_ (con txt "settings.shareContacts.label")}}
         </label>
         <span class="form-subtext">

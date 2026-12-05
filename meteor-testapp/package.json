@@ -13,14 +13,15 @@
   },
   "dependencies": {
     "@babel/runtime": "^7.28.4",
-    "@swc/helpers": "^0.5.17"
+    "@swc/helpers": "^0.5.23"
   },
   "devDependencies": {
-    "@meteorjs/rspack": "^2.0.1",
-    "@rsdoctor/rspack-plugin": "^1.5.7",
-    "@rspack/cli": "^1.7.1",
-    "@rspack/core": "^1.7.1",
-    "@swc/core": "^1.15.47"
+    "@meteorjs/rspack": "^3.0.0",
+    "@rsdoctor/rspack-plugin": "^1.6.4",
+    "@rspack/cli": "^2.2.7",
+    "@rspack/core": "^2.2.7",
+    "@rspack/dev-server": "^2.2.1",
+    "@swc/core": "^1.16.2"
   },
   "overrides": {
     "uuid": "^11.1.1"

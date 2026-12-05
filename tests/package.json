@@ -23,6 +23,12 @@
   },
   "overrides": {
     "serialize-javascript": "^7.0.7",
-    "uuid": "^11.1.1"
+    "uuid": "^11.1.1",
+    "extract-zip": {
+      "yauzl": "^3.4.0"
+    }
+  },
+  "allowScripts": {
+    "chromedriver@145.0.1": true
   }
 }

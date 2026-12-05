@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+# Ekam's automatic Node addon detection looks for a V8 HandleScope constructor
+# symbol that Node 26 no longer exports.
+if [ "$#" -eq 0 ]; then
+  echo trigger canonical:node-capnp/capnp.o
+else
+  echo provide "$1" nodejs:module
+fi

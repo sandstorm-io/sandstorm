@@ -13,8 +13,9 @@ module.exports = defineConfig((Meteor) => ({
           // package root. Sandstorm does not enable that interceptor.
           "node:sqlite": false,
 
-          // @root/keypairs probes these native packages only on very old Node
+          // @root/keypairs probes these fallback packages only on very old Node
           // releases. Meteor's dev bundle has crypto.generateKeyPairSync().
+          "node-forge": false,
           ursa: false,
           "ursa-optional": false,
         },
@@ -40,7 +41,7 @@ module.exports = defineConfig((Meteor) => ({
   plugins: Meteor.isServer
     ? [
         new IgnorePlugin({
-          resourceRegExp: /^(node:sqlite|ursa|ursa-optional)$/,
+          resourceRegExp: /^(node:sqlite|node-forge|ursa|ursa-optional)$/,
         }),
       ]
     : [],

@@ -1,0 +1,105 @@
+<template name="sandstormGrainCapabilities">
+  <h2>{{_ "grains.capabilities.offered"}}</h2>
+  {{#let table=offeredCapabilitiesTable}}
+    <div class="capabilities-table-scroll offered-capabilities">
+      <table class="capabilities-table">
+        <thead>
+          <tr class="header-row">
+            <th scope="col" class="capability-name-column">{{_ "grains.capabilities.tags"}}</th>
+            {{#if table.columns.details}}<th scope="col">{{_ "grains.capabilities.apiDetails"}}</th>{{/if}}
+            {{#if table.columns.quality}}<th scope="col">{{_ "grains.capabilities.matchQuality"}}</th>{{/if}}
+          </tr>
+        </thead>
+        {{#if Template.subscriptionsReady}}
+          {{#each offer in table.offers}}
+            <tbody>
+              {{#each tag in offer.tags}}
+                <tr>
+                  <td>
+                    {{#if tag.name}}<div>{{tag.name}}</div>{{/if}}
+                    <small><code>{{tag.id}}</code></small>
+                  </td>
+                  {{#if table.columns.details}}
+                    <td>
+                      {{#if tag.canonicalUrl}}<div>{{_ "grains.capabilities.canonicalUrl"}} <code>{{tag.canonicalUrl}}</code></div>{{/if}}
+                      {{#if tag.authentication}}<div>{{_ "grains.capabilities.authentication"}}: {{tag.authentication}}</div>{{/if}}
+                      {{#if tag.hasOAuth}}
+                        <div>{{_ "grains.capabilities.oauthScopes"}}:
+                          {{#if tag.oauthScopes}}{{tag.oauthScopes}}{{else}}{{_ "grains.capabilities.noNamedScopes"}}{{/if}}
+                        </div>
+                      {{/if}}
+                      {{#if tag.unreadable}}{{_ "grains.capabilities.unreadableTag"}}{{/if}}
+                      {{#unless tag.hasDetails}}—{{/unless}}
+                    </td>
+                  {{/if}}
+                  {{#if table.columns.quality}}
+                    {{#if tag.first}}<td rowspan="{{offer.tags.length}}">{{offer.quality}}</td>{{/if}}
+                  {{/if}}
+                </tr>
+              {{else}}
+                <tr>
+                  <td colspan="{{table.untaggedColspan}}">{{_ "grains.capabilities.untagged"}}</td>
+                  {{#if table.columns.quality}}<td>{{offer.quality}}</td>{{/if}}
+                </tr>
+              {{/each}}
+            </tbody>
+          {{else}}
+            <tbody><tr><td colspan="{{table.columnCount}}">{{_ "grains.capabilities.noneOffered"}}</td></tr></tbody>
+          {{/each}}
+        {{else}}
+          <tbody><tr><td colspan="{{table.columnCount}}">{{_ "grains.capabilities.loadingOffered"}}</td></tr></tbody>
+        {{/if}}
+      </table>
+    </div>
+  {{/let}}
+
+  <h2>{{_ "grains.capabilities.received"}}</h2>
+  {{#let saved=savedCapabilitiesTable}}
+  <div class="capabilities-table-scroll">
+    <table class="capabilities-table">
+      <thead>
+        <tr class="header-row">
+          <th scope="col">{{_ "grains.capabilities.label"}}</th>
+          <th scope="col">{{_ "grains.capabilities.type"}}</th>
+          <th scope="col">{{_ "grains.capabilities.source"}}</th>
+          <th scope="col" aria-sort="descending">{{_ "grains.capabilities.saved"}}</th>
+          {{#if saved.showStatus}}<th scope="col">{{_ "grains.capabilities.status"}}</th>{{/if}}
+          <th scope="col">{{_ "grains.capabilities.actions"}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#if Template.subscriptionsReady}}
+          {{#each cap in saved.rows}}
+            <tr>
+              <td><div class="capability-label">{{cap.label}}</div></td>
+              <td>{{cap.type}}
+                {{#each detail in cap.typeDetails}}<div class="cap-detail">{{detail}}</div>{{/each}}
+              </td>
+              <td>
+                {{#if cap.provider}}
+                  <a href="{{pathFor route='grain' grainId=cap.provider.id}}">{{cap.provider.title}}</a>
+                {{else if cap.httpOrigin}}
+                  {{httpMethods}} {{cap.httpOrigin}}
+                {{else if cap.verifierServices}}
+                  {{cap.verifierServices}}
+                {{else}}
+                  —
+                {{/if}}
+              </td>
+              <td>{{#if cap.created}}<span title="{{cap.created}}">{{dateString cap.created}}</span>{{else}}—{{/if}}</td>
+              {{#if saved.showStatus}}
+                <td>{{#each line in cap.status}}<div>{{line}}</div>{{/each}}</td>
+              {{/if}}
+              <td><button class="drop-grain-capability" data-token-id="{{cap._id}}">{{_ "grains.capabilities.drop"}}</button></td>
+            </tr>
+          {{else}}
+            <tr><td colspan="{{#if saved.showStatus}}6{{else}}5{{/if}}">{{_ "grains.capabilities.noneReceived"}}</td></tr>
+          {{/each}}
+        {{else}}
+          <tr><td colspan="{{#if saved.showStatus}}6{{else}}5{{/if}}">{{_ "grains.capabilities.loading"}}</td></tr>
+        {{/if}}
+      </tbody>
+    </table>
+  </div>
+  {{/let}}
+</template>

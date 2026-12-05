@@ -18,6 +18,7 @@ import { Meteor } from "meteor/meteor";
 import { Match, check } from "meteor/check";
 
 import { inMeteor } from "/imports/server/async-helpers";
+import { externalHttpMethods } from "/imports/shared/external-http-methods";
 import { httpCallAsync } from "/imports/server/http-helpers";
 import { PersistentImpl } from "/imports/server/persistent";
 import { ssrfSafeLookup } from "/imports/server/networking";
@@ -321,19 +322,19 @@ class ExternalWebSession extends PersistentImpl {
   }
 
   get(path, context) {
-    return this._requestHelper("GET", path, context);
+    return this._requestHelper(externalHttpMethods.get, path, context);
   }
 
   post(path, content, context) {
-    return this._requestHelper("POST", path, context, content.content, content.mimeType);
+    return this._requestHelper(externalHttpMethods.post, path, context, content.content, content.mimeType);
   }
 
   put(path, content, context) {
-    return this._requestHelper("PUT", path, context, content.content, content.mimeType);
+    return this._requestHelper(externalHttpMethods.put, path, context, content.content, content.mimeType);
   }
 
   delete(path, context) {
-    return this._requestHelper("DELETE", path, context);
+    return this._requestHelper(externalHttpMethods.delete, path, context);
   }
 
   // TODO(someday): implement streaming and websockets for ExternalWebSession
